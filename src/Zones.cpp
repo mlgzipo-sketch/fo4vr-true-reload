@@ -52,8 +52,8 @@ namespace mrf
     void loadZoneRoutes(std::uint32_t weapon) noexcept
     {
         auto& st = g_state;
-        char path[160];
-        std::snprintf(path, sizeof(path), "Data/F4SE/Plugins/ManualReloadF_zones/%08X.txt", weapon);
+        char path[260];
+        std::snprintf(path, sizeof(path), "%s", zonesFileOf(weapon).c_str());
         std::ifstream in(path);
         st.hasZonesFile = static_cast<bool>(in);
         std::vector<std::string> lines;
@@ -205,8 +205,8 @@ namespace mrf
     void zonesFor(std::uint32_t weapon, bool mayWrite) noexcept
     {
         auto& st = g_state;
-        char path[160];
-        std::snprintf(path, sizeof(path), "Data/F4SE/Plugins/ManualReloadF_zones/%08X.txt", weapon);
+        char path[260];
+        std::snprintf(path, sizeof(path), "%s", zonesFileOf(weapon).c_str());
         std::ifstream in(path);
         if (in && st.kind == kGenericKind) {
             // a gun of another mod whose file this plugin wrote before 0.67 (the way out from the magazine node, the slide from ROCK's

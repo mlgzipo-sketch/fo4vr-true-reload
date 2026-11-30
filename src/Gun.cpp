@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -151,6 +152,34 @@ namespace mrf
             return gun.instance->ammoCapacity;
         }
         return 0;
+    }
+
+    std::string zonesFileOf(std::uint32_t weapon) noexcept
+    {
+        char path[260];
+        std::snprintf(path, sizeof(path), "Data/F4SE/Plugins/ManualReloadF_zones/%08X.txt", weapon);
+        try {
+            std::error_code error;
+            if (std::filesystem::exists(path, error) || (weapon >> 24) == 0) {
+                return path;
+            }
+            // a gun of a DLC or another mod: its form id hangs on the load order, so the file shipped with the mod is named
+            // by its plugin and its id inside it (DLCCoast.esm_010B81.txt)
+            const auto* form = RE::TESForm::GetFormByID(weapon);
+            const auto* file = form ? form->GetFile(0) : nullptr;
+            if (!file) {
+                return path;
+            }
+            const std::uint32_t local = file->IsLight() ? (weapon & 0xFFFu) : (weapon & 0xFFFFFFu);
+            const std::string name(file->GetFilename());
+            char other[260];
+            std::snprintf(other, sizeof(other), "Data/F4SE/Plugins/ManualReloadF_zones/%s_%06X.txt", name.c_str(), local);
+            if (std::filesystem::exists(other, error)) {
+                return other;
+            }
+        } catch (...) {
+        }
+        return path;
     }
 
     RE::NiAVObject* weaponRoot(RE::PlayerCharacter* player) noexcept

@@ -81,9 +81,7 @@ namespace mrf
 
     std::string zonesPathOf(std::uint32_t weapon)
     {
-        char path[160];
-        std::snprintf(path, sizeof(path), "Data/F4SE/Plugins/ManualReloadF_zones/%08X.txt", weapon);
-        return path;
+        return zonesFileOf(weapon);
     }
 
     bool loadEditZones(std::uint32_t weapon) noexcept

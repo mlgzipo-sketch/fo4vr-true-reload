@@ -112,6 +112,8 @@ namespace mrf
     std::uint32_t capacityOf(const Gun& gun) noexcept;
 
     RE::NiAVObject* weaponRoot(RE::PlayerCharacter* player) noexcept;
+    // the gun's zones file: <form id>.txt, else (a DLC's or another mod's gun) <plugin>_<id in it>.txt if the mod ships one
+    std::string zonesFileOf(std::uint32_t weapon) noexcept;
 
     void dumpTree(RE::NiAVObject* root) noexcept;
 }

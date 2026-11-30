@@ -22,7 +22,8 @@ The plugin is still an **early alpha**. Bug reports with the log file (`Document
 | `src/api/` | FRIK API and OpenVR headers |
 | `Scripts/Source/User/` | Papyrus scripts that spawn the real magazines, rounds and casings |
 | `tools/build_esp.py` | Writes `ManualReloadF.esp` (fixed FormIDs) |
-| `zones/` | Per-gun zone files (magazine well, slide, hinge, ...), one per weapon FormID |
+| `zones/` | Per-gun zone files (magazine well, slide, hinge, ...), one per weapon FormID; DLC guns as `<plugin>_<id in it>.txt` (load order independent) |
+| `MCM/` | The in-game menu (MCM): reload by trigger, slide jolt, DLC guns |
 | `Meshes/`, `Textures/` | Models used by the plugin |
 | `ManualReloadF.ini` | Settings, with comments |
 | `tests/` | Unit tests of the pure geometry, run by CI on every build |
