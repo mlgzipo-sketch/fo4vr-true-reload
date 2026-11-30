@@ -111,7 +111,7 @@ namespace
             }
             if (auto* node = object->IsNode()) {
                 auto& children = node->GetRuntimeData().children;
-                const auto count = std::min<std::size_t>(children.size(), 8);
+                const auto count = std::min<std::size_t>(children.capacity(), 8);
                 for (std::size_t i = 0; i < count; ++i) {
                     walk(children[i].get(), depth + 1);
                 }

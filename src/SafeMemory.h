@@ -33,8 +33,10 @@ namespace mrf
             return;
         }
         auto& children = node->GetRuntimeData().children;
-        const auto count = children.size();
-        if (count > 256) {
+        // the whole array, not its count: a child taken off and put back by another mod leaves an empty slot before it
+        // (COM with one child, in slot 1: the walk used to stop at the empty slot 0 and never reach the arms)
+        const auto count = children.capacity();
+        if (count > 1024 || (count > 0 && !readable(children.data(), count * sizeof(void*)))) {
             return;
         }
         for (std::uint16_t index = 0; index < count; ++index) {
