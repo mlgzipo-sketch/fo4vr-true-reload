@@ -60,6 +60,7 @@
 #include <deque>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <mutex>
 #include <sstream>
 #include <string>
@@ -75,6 +76,59 @@ namespace
     using manualreload::runtime::logNote;
     using manualreload::runtime::logWarning;
     using namespace mrf;
+
+    bool g_modelMissing{ false };   // a gun reloaded by hand whose drawn model is not found (the game's reload is let through)
+
+    // 0.82.1: why the drawn gun is not found: the first levels of the tree as this plugin reads them
+    void diagnoseTree(const char* what, RE::NiAVObject* top) noexcept
+    {
+        const auto line = [&](RE::NiAVObject* object, int depth) {
+            const auto raw = reinterpret_cast<std::uintptr_t>(object);
+            const bool ok = looksLikeObject(object);
+            const bool read = object && readable(object, sizeof(RE::NiAVObject));
+            const auto vtable = read ? *reinterpret_cast<const std::uintptr_t*>(object) : 0;
+            const auto base = REL::Module::get().base();
+            const auto rdata = REL::Module::get().segment(REL::Segment::rdata);
+            unsigned children = 0;
+            if (ok) {
+                if (auto* node = object->IsNode()) {
+                    children = static_cast<unsigned>(node->GetRuntimeData().children.size());
+                }
+            }
+            note("  DIAG %s %*s%016llX readable %d object %d vtable rva %llX (rdata %llX..%llX) name '%s' children %u", what, depth * 2, "",
+                static_cast<unsigned long long>(raw), read ? 1 : 0, ok ? 1 : 0, static_cast<unsigned long long>(vtable ? vtable - base : 0),
+                static_cast<unsigned long long>(rdata.address() - base), static_cast<unsigned long long>(rdata.address() - base + rdata.size()),
+                nodeName(object).c_str(), children);
+        };
+        int lines = 0;
+        std::function<void(RE::NiAVObject*, int)> walk = [&](RE::NiAVObject* object, int depth) {
+            if (lines++ > 40) {
+                return;
+            }
+            line(object, depth);
+            if (!looksLikeObject(object) || depth >= 3) {
+                return;
+            }
+            if (auto* node = object->IsNode()) {
+                auto& children = node->GetRuntimeData().children;
+                const auto count = std::min<std::size_t>(children.size(), 8);
+                for (std::size_t i = 0; i < count; ++i) {
+                    walk(children[i].get(), depth + 1);
+                }
+            }
+        };
+        walk(top, 0);
+        int found = 0;
+        forEachNode(top, [&](RE::NiAVObject* object, int depth) {
+            const auto name = nodeName(object);
+            if (found < 12 && (name == "RArm_Hand" || name == "Weapon" || name == "WeaponMagazine" || name == "COM")) {
+                ++found;
+                note("  DIAG %s walk reaches %s at depth %d", what, name.c_str(), depth);
+            }
+            return true;
+        });
+        note("  DIAG %s: %d of the named nodes reached by the walk", what, found);
+    }
 
     // bTriggerGrab: whether a trigger press of the free hand now would be the reload's (at the belt, at the magazine or the
     // slide, or with something of the reload already in the hand); elsewhere the trigger stays the trigger
@@ -234,7 +288,7 @@ namespace
         const bool unrecorded = g_settings.autoRecord && gun.weapon && gun.data && gun.data->ammo && !hasRecording(gun.weapon->GetFormID()) && !st.zoneHinge.arc && !st.hasZonesFile;
         // the game's reload never starts for a gun reloaded by hand (its animation played on an empty gun); a gun still to be
         // recorded is left to the game
-        animhook::setBlocking(st.managed && gun.weapon != nullptr && !(g_settings.recordAnim || unrecorded || g_rec.active));
+        animhook::setBlocking(st.managed && gun.weapon != nullptr && !g_modelMissing && !(g_settings.recordAnim || unrecorded || g_rec.active));
         if (g_settings.recordAnim || unrecorded || g_rec.active) {
             static Clock::time_point toldAt{};
             if (now - toldAt > std::chrono::seconds(10)) {
@@ -313,15 +367,25 @@ namespace
             }
         }
         auto* root = st.managed ? weaponRoot(player) : nullptr;
+        if (looksLikeObject(root) && g_modelMissing) {
+            g_modelMissing = false;
+            note("IDLE: the drawn gun's model is found again");
+        }
         if (st.managed && st.breech.mech != 0 && looksLikeObject(root)) {
             updateBreech(player, gun, root, now, dt);
             return;
         }
         if (!st.managed || !looksLikeObject(root)) {
             g_palmFromController = false;
+            if (st.managed && now - st.equippedAt > std::chrono::seconds(2) && !g_modelMissing) {
+                g_modelMissing = true;   // the game's own reload is let through: something rather than nothing
+                note("IDLE: the drawn gun's model is not found: the game's own reload is let through until it is");
+            }
             if (st.managed && !st.dumped && now - st.equippedAt > std::chrono::seconds(2)) {
                 st.dumped = true;   // why nothing happens: the drawn gun has no WeaponMagazine node where it is looked for
                 auto* fp = player->firstPerson3D.get();
+                diagnoseTree("first person", fp);
+                diagnoseTree("third person", player->Get3D());
                 note("IDLE: the gun is reloaded by hand but its model is not found (first person 3D %s, third person %s); nodes named Weapon*:",
                     looksLikeObject(fp) ? "present" : "MISSING", looksLikeObject(player->Get3D()) ? "present" : "MISSING");
                 int shown = 0;
