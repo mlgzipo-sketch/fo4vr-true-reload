@@ -1,0 +1,7 @@
+; ManualReloadF zones of weapon 03025FC4, edited in game
+magazine lo -1.501 11.165 -8.843 hi 1.257 16.914 1.125
+slide lo -2.850 15.905 4.337 hi -0.793 18.383 6.338
+well side 1.932 ahead 9.500
+well mouth -0.121 14.114 -0.709 axis -0.0000 -0.0000 -1.0000
+point magtop 0.141 15.193 2.446
+point maghold -0.122 14.040 -6.349

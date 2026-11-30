@@ -1,0 +1,7 @@
+; ManualReloadF zones of weapon 20030000, gun root frame (game units). Edit, or move the cubes in Blender. (auto 2)
+hold 3.8935 -4.8492 -2.4518 0.02790 -0.70634 -0.70732 -0.17514 0.69319 -0.69915 0.98415 0.14338 -0.10437
+hold@jaguarmag 3.8935 -4.8492 -2.4518 0.02790 -0.70634 -0.70732 -0.17514 0.69319 -0.69915 0.98415 0.14338 -0.10437
+magazine lo -3.631 7.750 -4.524 hi 3.934 14.281 1.755
+slide lo -1.501 9.766 5.230 hi -0.751 14.688 6.520
+well side 2.000 ahead 9.500
+well mouth -0.043 9.841 -1.156 axis -0.0000 -0.0000 -1.0000

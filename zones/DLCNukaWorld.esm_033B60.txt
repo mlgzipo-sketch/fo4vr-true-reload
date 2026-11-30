@@ -1,0 +1,7 @@
+; ManualReloadF zones of weapon 06033B60, edited in game
+magazine lo -1.053 6.030 -10.845 hi 1.513 16.010 2.401
+slide lo -3.004 11.070 3.180 hi -1.335 11.918 4.436
+well side 1.996 ahead 9.500
+well mouth -0.075 8.376 0.738 axis -0.0000 -0.0000 -1.0000
+point magtop 0.171 9.119 3.023
+point maghold 0.230 11.020 -7.473
